@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐸Peter Klicker🐸</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#160b27;color:white;font-family:Arial,sans-serif;font-size:16px;text-align:center}
+h1{font-size:30px;color:#e3c2ff;text-shadow:0 0 12px #b65cff}
+h2{font-size:21px}
+button{background:#48266c;color:white;border:2px solid #a96be8;border-radius:12px;padding:12px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.4;cursor:not-allowed}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:15px 0}
+nav button{flex:1 1 28%;min-width:90px}
+.active{background:#9853cf}
+.page{max-width:650px;margin:12px auto;padding:16px;background:#28153e;border:1px solid #9255c4;border-radius:16px;box-shadow:0 0 15px #532b77}
+.hidden{display:none!important}
+.line{display:flex;justify-content:space-between;font-size:16px;align-items:center}
+.bar{height:14px;background:#10091b;border-radius:20px;margin:9px 0;overflow:hidden}
+#xpbar{height:100%;width:0;background:#c17bff}
+.coin{color:#ffe36e}
+#frog{display:block;width:230px;height:220px;max-width:85%;font-size:125px;background:#392052;border:3px solid #c18aff;border-radius:25px;box-shadow:0 0 25px #a34ce0;margin:15px auto}
+#reward{height:28px;color:#ffe36e;font-size:21px;font-weight:bold}
+.bag-box{max-width:650px;margin:15px auto 0;padding:16px;background:#28153e;border:1px solid #9255c4;border-radius:16px;box-shadow:0 0 15px #532b77}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#392052;border:2px solid #8653ae;border-radius:12px;padding:13px;margin:9px 0;cursor:pointer}
+.item.afford{background:#17452f;border-color:#42d987}
+.item small{display:block;color:#ddd;margin-top:5px}
+.item .owned{color:#ffe36e;font-weight:bold}
+.right{text-align:right}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #604477}
+#statsTable{width:100%;table-layout:fixed}
+#statsTable td:first-child{text-align:left}
+#statsTable td:last-child{text-align:right;font-weight:bold}
+.evo{padding:12px;text-align:left;border:2px solid #8051a4;border-radius:10px;margin:8px 0;background:#392052}
+.evo.unlocked{border-color:#42d987;box-shadow:0 0 9px #258d57}
+.evo.current{background:#17452f;border:3px solid #55ed9b;box-shadow:0 0 16px #35d987}
+#soundToggle{min-width:180px;font-size:18px}
+.rebirth-multiplier{font-size:42px;font-weight:bold;color:#ffe36e;text-shadow:0 0 15px #b65cff;margin:25px 0}
+.rebirth-levels{font-size:19px;margin:20px 0;color:#e8d5ff}
+.rebirth-window{display:block;width:100%;min-height:150px;margin:25px auto;padding:25px 15px;border:3px solid #bd7aff;border-radius:20px;background:linear-gradient(135deg,#67339a,#351653);box-shadow:0 0 25px #a34ce0;font-size:25px;font-weight:bold;color:white}
+.rebirth-window.ready{background:linear-gradient(135deg,#276c48,#17452f);border-color:#55ed9b;box-shadow:0 0 25px #35d987}
+.rebirth-window:disabled{opacity:.5;cursor:not-allowed;background:#392052;border-color:#8051a4;box-shadow:none}
+#confirmBox{position:relative;z-index:5;border:2px solid #c18aff}
+#confirmYes{background:#17452f;border-color:#42d987}
+#confirmNo{background:#48266c}
+</style>
+</head>
+<body>
+
+<h1>🐸Peter Klicker🐸</h1>
+<nav id="nav"></nav>
+
+<section id="Peter" class="page">
+ <div class="line">
+  <span>⭐ Level: <b id="level">1</b></span>
+  <span>✨ XP: <b id="xp">0</b></span>
+ </div>
+ <div class="bar"><div id="xpbar"></div></div>
+ <div id="xpRemaining">Noch 100 XP bis zum nächsten Level</div>
+ <h2 id="evolutionName">🐸 Peter der Anfänger</h2>
+ <h2 class="coin">🟡 <span id="coins">0</span></h2>
+ <button id="frog">🐸</button>
+ <div id="reward">+0 🟡</div>
+
+ <div class="bag-box">
+  <h2>💰 Münz-Sack</h2>
+  <h2 class="coin">🟡 <span id="bag">0</span></h2>
+  <p>Deine gesammelten Sack-Münzen</p>
+  <button id="collect">💰 Münzen einsammeln</button>
+ </div>
+</section>
+
+<section id="Shop" class="page hidden">
+ <div class="line">
+  <h2>🛒 Shop</h2>
+  <h2 class="coin">🟡 <span id="shopCoins">0</span></h2>
+ </div>
+ <div id="shopTabs"></div>
+ <div id="shopItems"></div>
+</section>
+
+<section id="Evolution" class="page hidden">
+ <h2>🧬 Evolution</h2>
+ <p>Erreiche neue Level und entdecke alle Peter-Formen!</p>
+ <div id="evolutionList"></div>
+</section>
+
+<section id="Wiedergeburt" class="page hidden">
+ <h2>🔄 Wiedergeburt</h2>
+ <div class="rebirth-multiplier" id="rebirthPreview">1x → 2x</div>
+ <div class="rebirth-levels" id="rebirthLevels"></div>
+ <button id="rebirthButton" class="rebirth-window">🔒<br>Noch nicht verfügbar</button>
+</section>
+
+<section id="Statistik" class="page hidden">
+ <h2>📊 Statistik</h2>
+ <table id="statsTable"></table>
+</section>
+
+<section id="Einstellungen" class="page hidden">
+ <h2>⚙️ Einstellungen</h2>
+ <h3>🔊 Sound</h3>
+ <p>Schalte die Spielgeräusche ein oder aus.</p>
+ <button id="soundToggle">Sound: AN 🔊</button>
+ <hr style="border-color:#8051a4;margin:20px 0">
+ <h3>💾 Spielstand</h3>
+ <button id="copySave">💾 Spielstand herunterladen</button>
+ <p id="saveMessage"></p>
+ <h3>🗑️ Spiel zurücksetzen</h3>
+ <button id="resetGame">Spiel zurücksetzen</button>
+</section>
+
+<section id="confirmBox" class="page hidden">
+ <h2 id="confirmTitle">Bist du sicher?</h2>
+ <p id="confirmText"></p>
+ <button id="confirmYes">Ja, bestätigen</button>
+ <button id="confirmNo">Abbrechen</button>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const evolutions=[
+ ["🐸","Peter der Anfänger",1],
+ ["😎","Cooler Peter",5],
+ ["🥷","Ninja-Frosch",10],
+ ["🤠","Cowboy-Peter",15],
+ ["🧙","Zauberfrosch",20],
+ ["🥶","Eis-Peter",25],
+ ["🔥","Feuerfrosch",30],
+ ["👑","König Peter",35],
+ ["👽","Alien-Frosch",40],
+ ["🦸","Super-Peter",45],
+ ["🧛","Vampirfrosch",50],
+ ["🧟","Zombie-Peter",60],
+ ["🤖","Roboterfrosch",70],
+ ["🦖","Dino-Peter",80],
+ ["🐲","Drachenfrosch",90],
+ ["🌈","Regenbogen-Peter",100],
+ ["💎","Diamantfrosch",125],
+ ["🌌","Kosmos-Peter",150],
+ ["⚡","Donnerfrosch",200],
+ ["🏆","Legenden-Peter",250],
+ ["🦄","Einhorn-Peter",300],
+ ["🌋","Vulkanfrosch",350],
+ ["🪐","Planeten-Peter",400],
+ ["👻","Geisterfrosch",450],
+ ["☀️","Sonnen-Peter",500],
+ ["🌊","Wasser-Peter",600],
+ ["🧊","Kristallfrosch",700],
+ ["🪽","Engel-Peter",800],
+ ["🛸","Galaxie-Frosch",900],
+ ["🔱","Meereskönig Peter",1000],
+ ["🧿","Mystischer Peter",1250],
+ ["🌠","Sternschnuppen-Peter",1500],
+ ["🪄","Magischer Peter",1750],
+ ["🐉","Urzeit-Drache",2000],
+ ["♾️","Unendlicher Peter",2500],
+ ["🌟","Göttlicher Peter",3000],
+ ["🌑","Schattenfrosch",3500],
+ ["🧬","Mutations-Peter",4000],
+ ["👾","Mega-Alien-Peter",4500],
+ ["🏵️","Ewiger Legendenfrosch",5000],
+ ["🌌","Universums-Peter",6000],
+ ["💫","Sternengott Peter",7000],
+ ["🌞","Supernova-Peter",8000],
+ ["🌈","Regenbogen-Gott",9000],
+ ["👑","Ultimativer Peter",10000]
+];
+
+const upgrades={
+ "Klick":[
+  ["💪","Stärkerer Klick",150,1],
+  ["⚡","Doppel-Power",375,2],
+  ["👊","Froschfaust",900,3],
+  ["🔥","Mega-Klick",1800,5],
+  ["🚀","Super-Klick",3000,8],
+  ["🥊","Klick-Meister",6000,12],
+  ["🦾","Peter-Kraft",12000,20],
+  ["💥","Ultra-Klick",24000,35],
+  ["🌟","Sternen-Klick",50000,50],
+  ["🐲","Drachen-Klick",100000,75],
+  ["👑","Königs-Klick",200000,110],
+  ["🌈","Regenbogen-Klick",400000,160],
+  ["💎","Diamant-Klick",800000,230],
+  ["🌌","Kosmos-Klick",1600000,330],
+  ["🏆","Legenden-Klick",3200000,500]
+ ],
+ "Münz-Sack":[
+  ["💰","Gold-Sack",300,1],
+  ["🧲","Münz-Sammler",750,2],
+  ["🎒","Doppel-Sack",1500,3],
+  ["⚙️","Peter-Sackmaschine",3000,5],
+  ["🏎️","Turbo-Sack",6000,8],
+  ["📦","Mega-Sack",12000,12],
+  ["🚚","Ultra-Sack",24000,20],
+  ["🏦","Super-Sack",48000,35],
+  ["🐝","Bienen-Sammler",90000,50],
+  ["🪙","Gold-Fabrik",180000,75],
+  ["🌟","Sternen-Sack",350000,110],
+  ["🧙","Zauber-Sack",700000,160],
+  ["🐉","Drachen-Sack",1400000,230],
+  ["🌌","Kosmos-Sack",2800000,330],
+  ["👑","Königs-Sack",5600000,500]
+ ],
+ "Special":[
+  ["🟡","Goldfinger",25000,2],
+  ["✨","Goldene Berührung",100000,3],
+  ["🪄","Münz-Zauber",300000,4],
+  ["🍀","Peter-Bonus",750000,5],
+  ["🌧️","Goldrausch",1500000,6],
+  ["🌈","Goldregen",3000000,7],
+  ["🔮","Magischer Bonus",6000000,8],
+  ["💫","Sternen-Bonus",12000000,9],
+  ["👑","Königs-Bonus",25000000,10],
+  ["🐲","Drachen-Bonus",75000000,20],
+  ["💎","Diamant-Bonus",200000000,30],
+  ["🌌","Kosmos-Bonus",500000000,50],
+  ["🌟","Universums-Bonus",1500000000,100]
+ ],
+ "Auto-Klicker":[
+  ["🤖","Auto-Klicker",10000,1],
+  ["⚙️","Turbo-Klicker",25000,2],
+  ["🚀","Mega-Klicker",60000,5],
+  ["👑","Peter-Bot",150000,10],
+  ["🐸","Frosch-Armee",350000,20],
+  ["🌟","Sternen-Bot",800000,50],
+  ["🐲","Drachen-Bot",2000000,100]
+ ]
+};
+
+function fresh(){
+ return {
+  page:"Peter",tab:"Klick",
+  coins:0,bag:0,total:0,
+  power:1,auto:0,autoClickers:0,
+  level:1,xp:0,totalXp:0,
+  rebirths:0,special:1,
+  soundEnabled:true,owned:{}
+ };
+}
+
+function loadGame(){
+ try{
+  const saved=localStorage.getItem("peterKlickerQuickEdit");
+  if(!saved)return fresh();
+  const data=JSON.parse(saved);
+  return {...fresh(),...data,owned:data.owned||{}};
+ }catch(error){return fresh();}
+}
+let game=loadGame();
+
+function save(){
+ try{
+  localStorage.setItem("peterKlickerQuickEdit",JSON.stringify(game));
+ }catch(error){}
+}
+
+function getEvolution(){
+ let current=evolutions[0];
+ for(const evo of evolutions){
+  if(game.level>=evo[2])current=evo;
+ }
+ return current;
+}
+
+function xpNeeded(){
+ return game.level*100;
+}
+
+function addXP(amount){
+ game.xp+=amount;
+ game.totalXp+=amount;
+ let leveled=false;
+ while(game.xp>=xpNeeded()){
+  game.xp-=xpNeeded();
+  game.level++;
+  leveled=true;
+ }
+ if(leveled)levelSound();
+}
+
+// WIEDERGEBURT: benötigtes Level
+const rebirthLevels=[50,100,250,500,1000,2500,5000,10000];
+
+function rebirthRequirement(){
+ return rebirthLevels[Math.min(game.rebirths,rebirthLevels.length-1)];
+}
+
+// MULTIPLIKATOREN
+function getMultiplier(){
+ return game.special*(1+game.rebirths);
+}
+
+function getClickReward(){
+ return Math.max(1,Math.floor(game.power*getMultiplier()));
+}
+
+function getBagReward(){
+ return Math.floor(game.auto*getMultiplier());
+}
+
+// SOUNDS
+let audioCtx;
+function sound(frequency,duration,type="sine",volume=0.07){
+ if(!game.soundEnabled)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const oscillator=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  oscillator.type=type;
+  oscillator.frequency.value=frequency;
+  gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+  oscillator.connect(gain);
+  gain.connect(audioCtx.destination);
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime+duration);
+ }catch(e){}
+}
+function clickSound(){sound(420,.09)}
+function coinSound(){
+ sound(850,.12);
+ setTimeout(()=>sound(1150,.16),90);
+}
+function buySound(){
+ sound(500,.12,"triangle");
+ setTimeout(()=>sound(750,.15,"triangle"),100);
+}
+function levelSound(){
+ sound(500,.18);
+ setTimeout(()=>sound(700,.18),130);
+ setTimeout(()=>sound(950,.3),260);
+}
+function rebirthSound(){
+ sound(300,.3);
+ setTimeout(()=>sound(500,.3),180);
+ setTimeout(()=>sound(800,.5),360);
+}
+
+// NAVIGATION
+function drawNav(){
+ $("nav").innerHTML="";
+ const pages=["Peter","Shop","Evolution","Wiedergeburt","Statistik","Einstellungen"];
+ pages.forEach(page=>{
+  const button=document.createElement("button");
+  button.textContent=page;
+  if(game.page===page)button.classList.add("active");
+  button.onclick=()=>{
+   game.page=page;
+   save();
+   render();
+  };
+  $("nav").appendChild(button);
+ });
+}
+
+// BESTÄTIGUNGSFENSTER
+function showConfirm(title,text,action){
+ $("confirmTitle").textContent=title;
+ $("confirmText").textContent=text;
+ $("confirmBox").classList.remove("hidden");
+
+ $("confirmYes").onclick=()=>{
+  $("confirmBox").classList.add("hidden");
+  action();
+ };
+
+ $("confirmNo").onclick=()=>{
+  $("confirmBox").classList.add("hidden");
+ };
+}
+
+// PETER KLICKEN
+function clickPeter(){
+ clickSound();
+
+ const gain=getClickReward();
+ const bagGain=getBagReward();
+
+ game.coins+=gain;
+ game.bag+=bagGain;
+ game.total++;
+ addXP(gain);
+
+ $("reward").textContent="+"+gain+" 🟡";
+ save();
+ render();
+}
+$("frog").addEventListener("click",clickPeter);
+
+// MÜNZ-SACK EINSAMMELN
+$("collect").addEventListener("click",()=>{
+ if(game.bag<=0)return;
+ coinSound();
+ game.coins+=game.bag;
+ game.bag=0;
+ save();
+ render();
+});
+
+// SHOP
+function price(base,key){
+ return Math.ceil(base*Math.pow(2.2,game.owned[key]||0));
+}
+
+function drawShop(){
+ $("shopCoins").textContent=game.coins;
+ $("shopTabs").innerHTML="";
+
+ Object.keys(upgrades).forEach(tab=>{
+  const button=document.createElement("button");
+  button.textContent=tab;
+  if(game.tab===tab)button.classList.add("active");
+  button.onclick=()=>{
+   game.tab=tab;
+   save();
+   drawShop();
+  };
+  $("shopTabs").appendChild(button);
+ });
+
+ $("shopItems").innerHTML="";
+ upgrades[game.tab].forEach((item,index)=>{
+  const [emoji,name,base,value]=item;
+  const key=game.tab+"_"+index;
+  const cost=price(base,key);
+  const count=game.owned[key]||0;
+  const affordable=game.coins>=cost;
+  const alreadyBought=game.tab==="Special"&&count>=1;
+
+  let description="";
+  if(game.tab==="Klick")description="+"+value+" Klickkraft";
+  else if(game.tab==="Münz-Sack")description="+"+value+" Sack-Münzen pro Klick vor Multiplikator";
+  else if(game.tab==="Special")description="Setzt deinen Multiplikator auf x"+value;
+  else if(game.tab==="Auto-Klicker")description="+"+value+" automatische Klicks pro Sekunde";
+
+  const div=document.createElement("div");
+  div.className="item"+(affordable&&!alreadyBought?" afford":"");
+
+  div.innerHTML=`
+   <div>
+    <b>${emoji} ${name}</b>
+    <small>${description}</small>
+    <small class="owned">
+     ${alreadyBought?"✅ Bereits gekauft":"Besitzt: "+count+"x"}
+    </small>
+   </div>
+   <div class="right">
+    <b class="coin">🟡 ${cost}</b>
+    <small>${alreadyBought?"Gekauft":affordable?"Kaufen":"Zu teuer"}</small>
+   </div>
+  `;
+
+  if(!alreadyBought){
+   div.onclick=()=>buy(game.tab,index);
+  }
+
+  $("shopItems").appendChild(div);
+ });
+}
+
+function buy(tab,index){
+ const [emoji,name,base,value]=upgrades[tab][index];
+ const key=tab+"_"+index;
+ const cost=price(base,key);
+ const count=game.owned[key]||0;
+
+ if(game.coins<cost)return;
+ if(tab==="Special"&&count>=1)return;
+
+ game.coins-=cost;
+ game.owned[key]=count+1;
+
+ if(tab==="Klick"){
+  game.power+=value;
+ }
+ else if(tab==="Münz-Sack"){
+  game.auto+=value;
+ }
+ else if(tab==="Special"){
+  game.special=Math.max(game.special,value);
+ }
+ else if(tab==="Auto-Klicker"){
+  game.autoClickers+=value;
+ }
+
+ buySound();
+ save();
+ render();
+}
+
+// AUTOMATISCHE KLICKER
+function automaticClick(){
+ if(game.autoClickers<=0)return;
+
+ const clicks=game.autoClickers;
+ const multiplier=getMultiplier();
+
+ const gain=Math.floor(game.power*multiplier)*clicks;
+ const bagGain=getBagReward()*clicks;
+
+ game.coins+=gain;
+ game.bag+=bagGain;
+ game.total+=clicks;
+ addXP(gain);
+
+ $("reward").textContent="+"+gain+" 🟡 (Auto)";
+ save();
+ render();
+}
+setInterval(automaticClick,1000);
+
+// EVOLUTION
+function drawEvolution(){
+ $("evolutionList").innerHTML="";
+ evolutions.forEach(evo=>{
+  const unlocked=game.level>=evo[2];
+  const current=getEvolution()[1]===evo[1];
+  const div=document.createElement("div");
+  div.className="evo"+(unlocked?" unlocked":"")+(current?" current":"");
+  div.innerHTML=`
+   <b>${evo[0]} ${evo[1]}</b>
+   <span style="float:right">
+    ${unlocked?"✅ Freigeschaltet":"🔒 Level "+evo[2]}
+   </span>
+  `;
+  $("evolutionList").appendChild(div);
+ });
+}
+
+// WIEDERGEBURT
+function drawRebirth(){
+ const required=rebirthRequirement();
+ const remaining=Math.max(0,required-game.level);
+ const ready=game.level>=required;
+
+ $("rebirthPreview").textContent=(1+game.rebirths)+"x → "+(2+game.rebirths)+"x";
+
+ $("rebirthLevels").textContent=ready
+  ?"Du kannst jetzt deine "+(game.rebirths+1)+". Wiedergeburt machen!"
+  :"Noch "+remaining+" Level bis zur "+(game.rebirths+1)+". Wiedergeburt!";
+
+ const button=$("rebirthButton");
+ button.disabled=!ready;
+ button.classList.toggle("ready",ready);
+ button.innerHTML=ready
+  ?"🔄<br>WIEDERGEBURT MACHEN"
+  :"🔒<br>Noch "+remaining+" Level";
+}
+
+$("rebirthButton").addEventListener("click",()=>{
+ if(game.level<rebirthRequirement())return;
+
+ showConfirm(
+  "🔄 Wiedergeburt?",
+  "Dein Level, deine Münzen und deine Upgrades werden zurückgesetzt. Deine gesamten Klicks und XP bleiben erhalten.",
+  ()=>{
+   const next=game.rebirths+1;
+   const total=game.total;
+   const totalXp=game.totalXp;
+   const soundSetting=game.soundEnabled;
+
+   game=fresh();
+   game.rebirths=next;
+   game.total=total;
+   game.totalXp=totalXp;
+   game.soundEnabled=soundSetting;
+
+   rebirthSound();
+   save();
+   render();
+  }
+ );
+});
+
+// STATISTIK
+function drawStats(){
+ const stats=[
+  ["Münzen",game.coins+" 🟡"],
+  ["Münz-Sack",game.bag+" 🟡"],
+  ["Gesamte Klicks",game.total],
+  ["Klickkraft",game.power],
+  ["Sack-Münzen pro Klick",game.auto],
+  ["Level",game.level],
+  ["Insgesamt XP",game.totalXp],
+  ["Wiedergeburten",game.rebirths],
+  ["Nächstes Wiedergeburt-Level",rebirthRequirement()],
+  ["Special-Multiplikator","x"+game.special],
+  ["Wiedergeburt-Multiplikator","x"+(1+game.rebirths)],
+  ["Gesamt-Multiplikator","x"+getMultiplier()],
+  ["Auto-Klicker pro Sekunde",game.autoClickers]
+ ];
+ $("statsTable").innerHTML=stats.map(stat=>`
+  <tr><td>${stat[0]}:</td><td>${stat[1]}</td></tr>
+ `).join("");
+}
+
+// EINSTELLUNGEN
+function drawSettings(){
+ $("soundToggle").textContent=game.soundEnabled?"Sound: AN 🔊":"Sound: AUS 🔇";
+}
+$("soundToggle").addEventListener("click",()=>{
+ game.soundEnabled=!game.soundEnabled;
+ save();
+ drawSettings();
+});
+
+// SPIELSTAND HERUNTERLADEN
+$("copySave").addEventListener("click",()=>{
+ try{
+  const data=JSON.stringify(game,null,2);
+  const blob=new Blob([data],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="peter-klicker-spielstand.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("saveMessage").textContent="Spielstand heruntergeladen! ✅";
+ }catch(error){
+  $("saveMessage").textContent="Speichern leider nicht möglich.";
+ }
+});
+
+// SPIEL ZURÜCKSETZEN
+$("resetGame").addEventListener("click",()=>{
+ showConfirm(
+  "🗑️ Spiel zurücksetzen?",
+  "Möchtest du wirklich deinen gesamten Spielstand löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+  ()=>{
+   try{
+    localStorage.removeItem("peterKlickerQuickEdit");
+   }catch(error){}
+
+   game=fresh();
+   save();
+   render();
+   $("saveMessage").textContent="Spiel wurde zurückgesetzt! ✅";
+  }
+ );
+});
+
+// ALLES AKTUALISIEREN
+function render(){
+ drawNav();
+
+ document.querySelectorAll(".page").forEach(page=>{
+  if(page.id!=="confirmBox"){
+   page.classList.toggle("hidden",page.id!==game.page);
+  }
+ });
+
+ const evo=getEvolution();
+ const needed=xpNeeded();
+
+ $("level").textContent=game.level;
+ $("xp").textContent=game.xp;
+ $("coins").textContent=game.coins;
+ $("bag").textContent=game.bag;
+ $("xpbar").style.width=(game.xp/needed*100)+"%";
+ $("xpRemaining").textContent="Noch "+(needed-game.xp)+" XP bis zum nächsten Level";
+ $("evolutionName").textContent=evo[0]+" "+evo[1];
+ $("frog").textContent=evo[0];
+
+ if(game.page==="Shop")drawShop();
+ if(game.page==="Evolution")drawEvolution();
+ if(game.page==="Wiedergeburt")drawRebirth();
+ if(game.page==="Statistik")drawStats();
+ if(game.page==="Einstellungen")drawSettings();
+
+ save();
+}
+render();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐸Peter Klicker🐸</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#160b27;color:white;font-family:Arial,sans-serif;font-size:16px;t
